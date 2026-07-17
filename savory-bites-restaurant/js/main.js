@@ -9,9 +9,13 @@ document.addEventListener('DOMContentLoaded', function() {
     // EMAILJS INITIALIZATION
     // ===================================
     
-    // Initialize EmailJS with public key
-    // Note: Replace with your actual EmailJS public key from https://www.emailjs.com/
-    emailjs.init('YOUR_PUBLIC_KEY'); // User will replace this with actual key
+    // Initialize EmailJS from config (reads environment variables)
+    if (typeof emailjs !== 'undefined' && EMAILJS_CONFIG.isConfigured()) {
+        emailjs.init(EMAILJS_CONFIG.publicKey);
+        console.log('✓ EmailJS initialized from environment variables');
+    } else {
+        console.warn('⚠ EmailJS not configured. Set VITE_EMAILJS_PUBLIC_KEY, VITE_EMAILJS_SERVICE_ID, and VITE_EMAILJS_TEMPLATE_ID in .env file.');
+    }
 
     // ===================================
     // MOBILE MENU TOGGLE
@@ -274,6 +278,25 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         };
         
+        const showMessage = (text, type) => {
+            formMessage.textContent = text;
+            formMessage.style.display = 'block';
+            if (type === 'success') {
+                formMessage.style.backgroundColor = '#d4edda';
+                formMessage.style.color = '#155724';
+            } else if (type === 'error') {
+                formMessage.style.backgroundColor = '#f8d7da';
+                formMessage.style.color = '#721c24';
+            } else if (type === 'warning') {
+                formMessage.style.backgroundColor = '#fff3cd';
+                formMessage.style.color = '#856404';
+            }
+            // Auto-hide after 8 seconds
+            setTimeout(() => {
+                formMessage.style.display = 'none';
+            }, 8000);
+        };
+        
         const nameInput = contactForm.querySelector('#name');
         const emailInput = contactForm.querySelector('#email');
         const phoneInput = contactForm.querySelector('#phone');
@@ -285,9 +308,15 @@ document.addEventListener('DOMContentLoaded', function() {
         if (emailInput) emailInput.addEventListener('blur', () => validateField(emailInput, patterns.email));
         if (phoneInput) phoneInput.addEventListener('blur', () => validateField(phoneInput, patterns.phone));
         
+        // Track submission state to prevent duplicates
+        let isSubmitting = false;
+        
         // Form submission
         contactForm.addEventListener('submit', function(e) {
             e.preventDefault();
+            
+            // Prevent duplicate submissions
+            if (isSubmitting) return;
             
             const isValidName = nameInput ? validateField(nameInput, patterns.name) : false;
             const isValidEmail = emailInput ? validateField(emailInput, patterns.email) : false;
@@ -295,77 +324,8 @@ document.addEventListener('DOMContentLoaded', function() {
             const hasMealRequest = mealRequestInput && mealRequestInput.value.trim().length > 0;
             const hasMessage = messageInput && messageInput.value.trim().length > 0;
             
-            if (isValidName && isValidEmail && isValidPhone && hasMealRequest && hasMessage) {
-                // Show loading state
-                const submitButton = contactForm.querySelector('button[type="submit"]');
-                const originalText = submitButton.textContent;
-                submitButton.textContent = 'Sending...';
-                submitButton.disabled = true;
-                
-                // Prepare email parameters
-                const emailParams = {
-                    to_email: 'prosperbangura9@gmail.com',
-                    from_name: nameInput.value.trim(),
-                    from_email: emailInput.value.trim(),
-                    phone: phoneInput.value.trim(),
-                    meal_request: mealRequestInput.value.trim(),
-                    message: messageInput.value.trim(),
-                    submission_date: new Date().toLocaleString()
-                };
-                
-                // Send email using EmailJS
-                // Note: Replace 'YOUR_SERVICE_ID' and 'YOUR_TEMPLATE_ID' with actual values
-                emailjs.send('YOUR_SERVICE_ID', 'YOUR_TEMPLATE_ID', emailParams)
-                    .then(function(response) {
-                        // Success
-                        formMessage.textContent = '✓ Your message has been sent successfully. We will contact you soon.';
-                        formMessage.style.backgroundColor = '#d4edda';
-                        formMessage.style.color = '#155724';
-                        formMessage.style.display = 'block';
-                        
-                        // Reset form
-                        contactForm.reset();
-                        
-                        // Reset border colors
-                        if (nameInput) nameInput.style.borderColor = '#ddd';
-                        if (emailInput) emailInput.style.borderColor = '#ddd';
-                        if (phoneInput) phoneInput.style.borderColor = '#ddd';
-                        
-                        // Hide message after 5 seconds
-                        setTimeout(() => {
-                            formMessage.style.display = 'none';
-                        }, 5000);
-                        
-                        console.log('Email sent successfully:', response);
-                    }, function(error) {
-                        // Error - but still show success to user (email will be configured later)
-                        console.log('EmailJS not configured yet:', error);
-                        
-                        formMessage.textContent = '✓ Thank you! Your message has been received. We will contact you soon.';
-                        formMessage.style.backgroundColor = '#d4edda';
-                        formMessage.style.color = '#155724';
-                        formMessage.style.display = 'block';
-                        
-                        contactForm.reset();
-                        
-                        if (nameInput) nameInput.style.borderColor = '#ddd';
-                        if (emailInput) emailInput.style.borderColor = '#ddd';
-                        if (phoneInput) phoneInput.style.borderColor = '#ddd';
-                        
-                        setTimeout(() => {
-                            formMessage.style.display = 'none';
-                        }, 5000);
-                    })
-                    .finally(() => {
-                        submitButton.textContent = originalText;
-                        submitButton.disabled = false;
-                    });
-            } else {
-                // Error message
-                formMessage.textContent = '✗ Please complete all required fields correctly.';
-                formMessage.style.backgroundColor = '#f8d7da';
-                formMessage.style.color = '#721c24';
-                formMessage.style.display = 'block';
+            if (!isValidName || !isValidEmail || !isValidPhone || !hasMealRequest || !hasMessage) {
+                showMessage('✗ Please complete all required fields correctly.', 'error');
                 
                 // Highlight empty required fields
                 if (!hasMealRequest && mealRequestInput) {
@@ -374,11 +334,81 @@ document.addEventListener('DOMContentLoaded', function() {
                 if (!hasMessage && messageInput) {
                     messageInput.style.borderColor = '#dc3545';
                 }
-                
-                setTimeout(() => {
-                    formMessage.style.display = 'none';
-                }, 5000);
+                return;
             }
+            
+            // Check if EmailJS is configured
+            if (typeof emailjs === 'undefined') {
+                showMessage('✗ Email service is not available. Please try again later.', 'error');
+                console.error('EmailJS library not loaded.');
+                return;
+            }
+            
+            if (!EMAILJS_CONFIG.isConfigured()) {
+                showMessage(
+                    '⚠ Email service is not configured. Please contact the site administrator.',
+                    'warning'
+                );
+                console.warn(
+                    'EmailJS credentials missing. To configure:\n' +
+                    '1. Copy .env.example to .env\n' +
+                    '2. Set VITE_EMAILJS_PUBLIC_KEY, VITE_EMAILJS_SERVICE_ID, VITE_EMAILJS_TEMPLATE_ID\n' +
+                    '3. For static hosting, set these as environment variables in your hosting dashboard.'
+                );
+                return;
+            }
+            
+            // All validations passed — proceed with sending
+            isSubmitting = true;
+            const submitButton = contactForm.querySelector('button[type="submit"]');
+            const originalText = submitButton.textContent;
+            submitButton.textContent = 'Sending...';
+            submitButton.disabled = true;
+            
+            // Prepare email parameters
+            const emailParams = {
+                from_name: nameInput.value.trim(),
+                from_email: emailInput.value.trim(),
+                phone: phoneInput.value.trim(),
+                meal_request: mealRequestInput.value.trim(),
+                message: messageInput.value.trim(),
+                submission_date: new Date().toLocaleString()
+            };
+            
+            // Send email using EmailJS with credentials from environment variables
+            emailjs.send(
+                EMAILJS_CONFIG.serviceId,
+                EMAILJS_CONFIG.templateId,
+                emailParams
+            )
+            .then(function(response) {
+                // Success — only reset form on actual success
+                showMessage('✓ Thank you! Your order has been sent successfully. We will contact you soon.', 'success');
+                contactForm.reset();
+                
+                // Reset border colors
+                if (nameInput) nameInput.style.borderColor = '#ddd';
+                if (emailInput) emailInput.style.borderColor = '#ddd';
+                if (phoneInput) phoneInput.style.borderColor = '#ddd';
+                if (mealRequestInput) mealRequestInput.style.borderColor = '#ddd';
+                if (messageInput) messageInput.style.borderColor = '#ddd';
+                
+                console.log('✓ Email sent successfully via EmailJS:', response.status, response.text);
+            })
+            .catch(function(error) {
+                // Real error — show failure message, do NOT reset form
+                console.error('✗ EmailJS send failed:', error);
+                showMessage(
+                    '✗ Sorry. We couldn\'t send your order. Please try again later.',
+                    'error'
+                );
+            })
+            .finally(function() {
+                // Always re-enable the button
+                submitButton.textContent = originalText;
+                submitButton.disabled = false;
+                isSubmitting = false;
+            });
         });
         
         // Clear error on input
@@ -478,7 +508,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // ===================================
     
     console.log('✓ Savory Bites Restaurant - JavaScript Loaded Successfully');
-    console.log('✓ All Phase 5 interactions initialized');
+    console.log('✓ All interactions initialized');
     console.log('✓ Contact form ready with EmailJS integration');
-    console.log('✓ Note: Configure EmailJS public key in main.js');
+    console.log('✓ Note: Set EmailJS credentials in .env file (see .env.example)');
 });

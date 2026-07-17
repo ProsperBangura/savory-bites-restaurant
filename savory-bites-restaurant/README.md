@@ -212,14 +212,52 @@ python -m http.server 8000
 npx serve
 ```
 
-### 3. Configure EmailJS (Required for Production)
+### 3. Configure Contact Form Email (EmailJS)
 
-1. Create an account at [EmailJS.com](https://www.emailjs.com/)
-2. Create an email service and template
-3. Update `js/main.js` with your credentials:
-   - Replace `YOUR_PUBLIC_KEY` with your EmailJS public key
-   - Replace `YOUR_SERVICE_ID` with your service ID
-   - Replace `YOUR_TEMPLATE_ID` with your template ID
+The contact form uses **EmailJS** to send customer messages to the restaurant owner.  
+Credentials are loaded from **environment variables** — never hardcoded.
+
+#### Step 1: Create an EmailJS Account
+1. Go to [EmailJS.com](https://www.emailjs.com/) and create a free account
+2. Select an email service (Gmail, Outlook, etc.) — follow their connection wizard
+
+#### Step 2: Create an Email Template
+1. In the EmailJS dashboard, go to **Email Templates** → **Create New Template**
+2. Set the template subject, e.g.: `New Order from {{from_name}}`
+3. Add these template variables (use the `{{variable}}` syntax):
+   - `{{from_name}}` — Customer's full name
+   - `{{from_email}}` — Customer's email address
+   - `{{phone}}` — Customer's phone number
+   - `{{meal_request}}` — Ordered meal details
+   - `{{message}}` — Customer's message
+   - `{{submission_date}}` — Date/time of submission
+4. Set the **To Email** to: `prosperbangura9@gmail.com`
+5. Save the template
+
+#### Step 3: Configure Environment Variables
+Copy `.env.example` to `.env`:
+```bash
+cp .env.example .env
+```
+
+Then fill in your credentials:
+```env
+VITE_EMAILJS_PUBLIC_KEY=your_public_key_here
+VITE_EMAILJS_SERVICE_ID=your_service_id_here
+VITE_EMAILJS_TEMPLATE_ID=your_template_id_here
+```
+
+#### Step 4: Deployment Configuration
+For **static hosting** (GitHub Pages, Netlify, Vercel), set these as environment variables in your hosting dashboard:
+
+| Variable | Description |
+|----------|-------------|
+| `VITE_EMAILJS_PUBLIC_KEY` | Your EmailJS public key |
+| `VITE_EMAILJS_SERVICE_ID` | Your EmailJS service ID |
+| `VITE_EMAILJS_TEMPLATE_ID` | Your EmailJS template ID |
+
+**Security note:** These variables are never committed to version control.  
+The `.env` file is listed in `.gitignore`. Only `.env.example` (with placeholder values) is committed.
 
 ### 4. Add Images (Optional)
 Replace placeholder images in the `images/` folder with actual restaurant photos:
