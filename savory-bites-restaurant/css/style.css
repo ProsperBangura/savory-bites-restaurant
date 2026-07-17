@@ -84,7 +84,7 @@ main {
 
 /* Hero Section (index.html) */
 .hero {
-    background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('../images/hero/hero-bg.jpg');
+    background-image: linear-gradient(rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.45)), url('../images/hero/restaurant-hero.jpg');
     background-size: cover;
     background-position: center;
     height: 80vh;
@@ -95,6 +95,7 @@ main {
     text-align: center;
     padding: 0 20px;
     color: white;
+    min-height: 600px;
 }
 
 .hero h1 {
