@@ -362,7 +362,7 @@ document.addEventListener('DOMContentLoaded', function() {
             isSubmitting = true;
             const submitButton = contactForm.querySelector('button[type="submit"]');
             const originalText = submitButton.textContent;
-            submitButton.textContent = 'Sending...';
+            submitButton.textContent = 'Sending order...';
             submitButton.disabled = true;
             
             // Prepare email parameters
@@ -383,7 +383,7 @@ document.addEventListener('DOMContentLoaded', function() {
             )
             .then(function(response) {
                 // Success — only reset form on actual success
-                showMessage('✓ Thank you! Your order has been sent successfully. We will contact you soon.', 'success');
+                showMessage('✓ Your order has been sent successfully!', 'success');
                 contactForm.reset();
                 
                 // Reset border colors
@@ -399,7 +399,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 // Real error — show failure message, do NOT reset form
                 console.error('✗ EmailJS send failed:', error);
                 showMessage(
-                    '✗ Sorry. We couldn\'t send your order. Please try again later.',
+                    '✗ Unable to send your order. Please try again.',
                     'error'
                 );
             })

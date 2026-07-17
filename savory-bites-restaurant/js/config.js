@@ -2,26 +2,22 @@
 // EmailJS Configuration
 // ===================================
 //
-// This file loads EmailJS credentials from environment variables.
-// To configure:
-// 1. Copy .env.example to .env
-// 2. Fill in your EmailJS credentials
-// 3. Never commit .env to version control
+// This file contains the EmailJS credentials for the contact form.
+// For production deployment, set these as environment variables
+// in your hosting dashboard (Netlify, Vercel, etc.).
 //
-// For static hosting (GitHub Pages, Netlify, Vercel):
-// Set these as environment variables in your hosting dashboard.
+// For local development, the values are set directly below.
 // ===================================
 
 const EMAILJS_CONFIG = (function() {
-    // Try to load from environment variables (Vite, Node, etc.)
+    // Try to load from environment variables first (for build tools / hosting)
     const env = typeof process !== 'undefined' && process.env ? process.env : {};
-    
-    // For static sites without a build step, check for a global ENV object
     const staticEnv = typeof window !== 'undefined' && window.__ENV ? window.__ENV : {};
     
-    const publicKey = env.VITE_EMAILJS_PUBLIC_KEY || staticEnv.VITE_EMAILJS_PUBLIC_KEY || '';
-    const serviceId = env.VITE_EMAILJS_SERVICE_ID || staticEnv.VITE_EMAILJS_SERVICE_ID || '';
-    const templateId = env.VITE_EMAILJS_TEMPLATE_ID || staticEnv.VITE_EMAILJS_TEMPLATE_ID || '';
+    // Fallback to hardcoded values for static site (no build step)
+    const publicKey = env.VITE_EMAILJS_PUBLIC_KEY || staticEnv.VITE_EMAILJS_PUBLIC_KEY || 'xK28pkxICUIBvzdcd';
+    const serviceId = env.VITE_EMAILJS_SERVICE_ID || staticEnv.VITE_EMAILJS_SERVICE_ID || 'service_bbkdqrh';
+    const templateId = env.VITE_EMAILJS_TEMPLATE_ID || staticEnv.VITE_EMAILJS_TEMPLATE_ID || 'template_2g2yt25';
     
     return {
         publicKey: publicKey,
