@@ -300,7 +300,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const nameInput = contactForm.querySelector('#name');
         const emailInput = contactForm.querySelector('#email');
         const phoneInput = contactForm.querySelector('#phone');
-        const mealRequestInput = contactForm.querySelector('#meal_request');
+        const mealInput = contactForm.querySelector('#meal');
         const messageInput = contactForm.querySelector('#message');
         
         // Real-time validation
@@ -321,15 +321,15 @@ document.addEventListener('DOMContentLoaded', function() {
             const isValidName = nameInput ? validateField(nameInput, patterns.name) : false;
             const isValidEmail = emailInput ? validateField(emailInput, patterns.email) : false;
             const isValidPhone = phoneInput ? validateField(phoneInput, patterns.phone) : false;
-            const hasMealRequest = mealRequestInput && mealRequestInput.value.trim().length > 0;
+            const hasMeal = mealInput && mealInput.value.trim().length > 0;
             const hasMessage = messageInput && messageInput.value.trim().length > 0;
             
-            if (!isValidName || !isValidEmail || !isValidPhone || !hasMealRequest || !hasMessage) {
+            if (!isValidName || !isValidEmail || !isValidPhone || !hasMeal || !hasMessage) {
                 showMessage('✗ Please complete all required fields correctly.', 'error');
                 
                 // Highlight empty required fields
-                if (!hasMealRequest && mealRequestInput) {
-                    mealRequestInput.style.borderColor = '#dc3545';
+                if (!hasMeal && mealInput) {
+                    mealInput.style.borderColor = '#dc3545';
                 }
                 if (!hasMessage && messageInput) {
                     messageInput.style.borderColor = '#dc3545';
@@ -337,13 +337,14 @@ document.addEventListener('DOMContentLoaded', function() {
                 return;
             }
             
-            // Check if EmailJS is configured
+            // Check if EmailJS library is loaded
             if (typeof emailjs === 'undefined') {
                 showMessage('✗ Email service is not available. Please try again later.', 'error');
                 console.error('EmailJS library not loaded.');
                 return;
             }
             
+            // Check if EmailJS is configured
             if (!EMAILJS_CONFIG.isConfigured()) {
                 showMessage(
                     '⚠ Email service is not configured. Please contact the site administrator.',
@@ -365,21 +366,13 @@ document.addEventListener('DOMContentLoaded', function() {
             submitButton.textContent = 'Sending order...';
             submitButton.disabled = true;
             
-            // Prepare email parameters
-            const emailParams = {
-                from_name: nameInput.value.trim(),
-                from_email: emailInput.value.trim(),
-                phone: phoneInput.value.trim(),
-                meal_request: mealRequestInput.value.trim(),
-                message: messageInput.value.trim(),
-                submission_date: new Date().toLocaleString()
-            };
-            
-            // Send email using EmailJS with credentials from environment variables
-            emailjs.send(
-                EMAILJS_CONFIG.serviceId,
-                EMAILJS_CONFIG.templateId,
-                emailParams
+            // Use emailjs.sendForm() to send the form directly
+            // Form field names (name, email, phone, meal, message) match EmailJS template variables exactly
+            emailjs.sendForm(
+                EMAILJS_CONFIG.serviceId,   // service_bbkdqrh
+                EMAILJS_CONFIG.templateId,  // template_2g2yt25
+                contactForm,                // the <form> element
+                EMAILJS_CONFIG.publicKey    // xK28pkxICUIBvzdcd
             )
             .then(function(response) {
                 // Success — only reset form on actual success
@@ -390,7 +383,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 if (nameInput) nameInput.style.borderColor = '#ddd';
                 if (emailInput) emailInput.style.borderColor = '#ddd';
                 if (phoneInput) phoneInput.style.borderColor = '#ddd';
-                if (mealRequestInput) mealRequestInput.style.borderColor = '#ddd';
+                if (mealInput) mealInput.style.borderColor = '#ddd';
                 if (messageInput) messageInput.style.borderColor = '#ddd';
                 
                 console.log('✓ Email sent successfully via EmailJS:', response.status, response.text);
