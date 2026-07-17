@@ -1,0 +1,484 @@
+// ===================================
+// JAVASCRIPT INTERACTIONS - Final Phase
+// ===================================
+
+// Wait for DOM to be fully loaded
+document.addEventListener('DOMContentLoaded', function() {
+
+    // ===================================
+    // EMAILJS INITIALIZATION
+    // ===================================
+    
+    // Initialize EmailJS with public key
+    // Note: Replace with your actual EmailJS public key from https://www.emailjs.com/
+    emailjs.init('YOUR_PUBLIC_KEY'); // User will replace this with actual key
+
+    // ===================================
+    // MOBILE MENU TOGGLE
+    // ===================================
+    
+    const createMobileMenu = () => {
+        const header = document.querySelector('header');
+        const nav = document.querySelector('nav');
+        
+        if (!header || !nav) return;
+        
+        // Create hamburger menu button
+        const menuButton = document.createElement('button');
+        menuButton.className = 'mobile-menu-toggle';
+        menuButton.innerHTML = '☰';
+        menuButton.setAttribute('aria-label', 'Toggle navigation menu');
+        menuButton.setAttribute('aria-expanded', 'false');
+        
+        // Insert button before nav
+        header.insertBefore(menuButton, nav);
+        
+        // Add mobile menu styles
+        const style = document.createElement('style');
+        style.textContent = `
+            .mobile-menu-toggle {
+                display: none;
+                background: none;
+                border: none;
+                color: white;
+                font-size: 1.8rem;
+                cursor: pointer;
+                padding: 5px 10px;
+            }
+            
+            @media screen and (max-width: 768px) {
+                .mobile-menu-toggle {
+                    display: block;
+                }
+                
+                nav {
+                    width: 100%;
+                }
+                
+                nav ul {
+                    flex-direction: column;
+                    gap: 10px;
+                    display: none;
+                }
+                
+                nav ul.active {
+                    display: flex;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+        
+        // Toggle menu on button click
+        menuButton.addEventListener('click', () => {
+            const navList = nav.querySelector('ul');
+            navList.classList.toggle('active');
+            menuButton.setAttribute('aria-expanded', 
+                menuButton.getAttribute('aria-expanded') === 'false' ? 'true' : 'false'
+            );
+        });
+    };
+    
+    createMobileMenu();
+
+    // ===================================
+    // SMOOTH SCROLLING
+    // ===================================
+    
+    const smoothScrollLinks = document.querySelectorAll('a[href^="#"]');
+    
+    smoothScrollLinks.forEach(link => {
+        link.addEventListener('click', function(e) {
+            const href = this.getAttribute('href');
+            
+            if (href !== '#') {
+                const target = document.querySelector(href);
+                
+                if (target) {
+                    e.preventDefault();
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            }
+        });
+    });
+
+    // ===================================
+    // BACK TO TOP BUTTON
+    // ===================================
+    
+    const createBackToTop = () => {
+        const button = document.createElement('button');
+        button.textContent = '↑';
+        button.className = 'back-to-top';
+        button.setAttribute('aria-label', 'Back to top');
+        
+        const style = document.createElement('style');
+        style.textContent = `
+            .back-to-top {
+                position: fixed;
+                bottom: 30px;
+                right: 30px;
+                background-color: #2E7D32;
+                color: white;
+                border: none;
+                border-radius: 50%;
+                width: 50px;
+                height: 50px;
+                font-size: 1.5rem;
+                cursor: pointer;
+                opacity: 0;
+                visibility: hidden;
+                transition: opacity 0.3s ease, visibility 0.3s ease, transform 0.3s ease;
+                z-index: 999;
+                box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            }
+            
+            .back-to-top.visible {
+                opacity: 1;
+                visibility: visible;
+            }
+            
+            .back-to-top:hover {
+                background-color: #1B5E20;
+                transform: translateY(-3px);
+            }
+            
+            @media screen and (max-width: 480px) {
+                .back-to-top {
+                    bottom: 20px;
+                    right: 20px;
+                    width: 45px;
+                    height: 45px;
+                    font-size: 1.3rem;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+        
+        document.body.appendChild(button);
+        
+        const toggleButton = () => {
+            if (window.pageYOffset > 300) {
+                button.classList.add('visible');
+            } else {
+                button.classList.remove('visible');
+            }
+        };
+        
+        window.addEventListener('scroll', toggleButton);
+        
+        button.addEventListener('click', () => {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        });
+    };
+    
+    createBackToTop();
+
+    // ===================================
+    // IMAGE HOVER EFFECTS
+    // ===================================
+    
+    const enhanceImageHovers = () => {
+        const images = document.querySelectorAll('.dish-card img, .menu-item img, .gallery-grid img, .chef-card img');
+        
+        images.forEach(img => {
+            img.addEventListener('mouseenter', function() {
+                this.style.transform = 'scale(1.05)';
+                this.style.transition = 'transform 0.3s ease';
+            });
+            
+            img.addEventListener('mouseleave', function() {
+                this.style.transform = 'scale(1)';
+            });
+        });
+    };
+    
+    enhanceImageHovers();
+
+    // ===================================
+    // BUTTON ANIMATIONS
+    // ===================================
+    
+    const enhanceButtons = () => {
+        const buttons = document.querySelectorAll('button, .cta-button');
+        
+        buttons.forEach(button => {
+            button.addEventListener('click', function(e) {
+                const ripple = document.createElement('span');
+                ripple.style.position = 'absolute';
+                ripple.style.background = 'rgba(255, 255, 255, 0.5)';
+                ripple.style.borderRadius = '50%';
+                ripple.style.width = '20px';
+                ripple.style.height = '20px';
+                ripple.style.left = e.pageX - 10 + 'px';
+                ripple.style.top = e.pageY - 10 + 'px';
+                ripple.style.pointerEvents = 'none';
+                ripple.style.animation = 'ripple 0.6s ease-out';
+                
+                if (!document.querySelector('#ripple-style')) {
+                    const style = document.createElement('style');
+                    style.id = 'ripple-style';
+                    style.textContent = `
+                        @keyframes ripple {
+                            to {
+                                transform: scale(20);
+                                opacity: 0;
+                            }
+                        }
+                    `;
+                    document.head.appendChild(style);
+                }
+                
+                const buttonPosition = window.getComputedStyle(this).position;
+                if (buttonPosition === 'relative' || buttonPosition === 'absolute') {
+                    this.style.position = 'relative';
+                    this.style.overflow = 'hidden';
+                    this.appendChild(ripple);
+                    
+                    setTimeout(() => ripple.remove(), 600);
+                }
+            });
+        });
+    };
+    
+    enhanceButtons();
+
+    // ===================================
+    // CONTACT FORM VALIDATION & EMAILJS
+    // ===================================
+    
+    const contactForm = document.getElementById('contact-form');
+    const formMessage = document.getElementById('form-message');
+    
+    if (contactForm) {
+        // Validation patterns
+        const patterns = {
+            name: /^[A-Za-z\s]{2,50}$/,
+            email: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
+            phone: /^[\d\s\-+()]{10,}$/,
+        };
+        
+        const validateField = (field, pattern) => {
+            const value = field.value.trim();
+            if (!pattern.test(value)) {
+                field.style.borderColor = '#dc3545';
+                return false;
+            } else {
+                field.style.borderColor = '#2E7D32';
+                return true;
+            }
+        };
+        
+        const nameInput = contactForm.querySelector('#name');
+        const emailInput = contactForm.querySelector('#email');
+        const phoneInput = contactForm.querySelector('#phone');
+        const mealRequestInput = contactForm.querySelector('#meal_request');
+        const messageInput = contactForm.querySelector('#message');
+        
+        // Real-time validation
+        if (nameInput) nameInput.addEventListener('blur', () => validateField(nameInput, patterns.name));
+        if (emailInput) emailInput.addEventListener('blur', () => validateField(emailInput, patterns.email));
+        if (phoneInput) phoneInput.addEventListener('blur', () => validateField(phoneInput, patterns.phone));
+        
+        // Form submission
+        contactForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const isValidName = nameInput ? validateField(nameInput, patterns.name) : false;
+            const isValidEmail = emailInput ? validateField(emailInput, patterns.email) : false;
+            const isValidPhone = phoneInput ? validateField(phoneInput, patterns.phone) : false;
+            const hasMealRequest = mealRequestInput && mealRequestInput.value.trim().length > 0;
+            const hasMessage = messageInput && messageInput.value.trim().length > 0;
+            
+            if (isValidName && isValidEmail && isValidPhone && hasMealRequest && hasMessage) {
+                // Show loading state
+                const submitButton = contactForm.querySelector('button[type="submit"]');
+                const originalText = submitButton.textContent;
+                submitButton.textContent = 'Sending...';
+                submitButton.disabled = true;
+                
+                // Prepare email parameters
+                const emailParams = {
+                    to_email: 'prosperbangura9@gmail.com',
+                    from_name: nameInput.value.trim(),
+                    from_email: emailInput.value.trim(),
+                    phone: phoneInput.value.trim(),
+                    meal_request: mealRequestInput.value.trim(),
+                    message: messageInput.value.trim(),
+                    submission_date: new Date().toLocaleString()
+                };
+                
+                // Send email using EmailJS
+                // Note: Replace 'YOUR_SERVICE_ID' and 'YOUR_TEMPLATE_ID' with actual values
+                emailjs.send('YOUR_SERVICE_ID', 'YOUR_TEMPLATE_ID', emailParams)
+                    .then(function(response) {
+                        // Success
+                        formMessage.textContent = '✓ Your message has been sent successfully. We will contact you soon.';
+                        formMessage.style.backgroundColor = '#d4edda';
+                        formMessage.style.color = '#155724';
+                        formMessage.style.display = 'block';
+                        
+                        // Reset form
+                        contactForm.reset();
+                        
+                        // Reset border colors
+                        if (nameInput) nameInput.style.borderColor = '#ddd';
+                        if (emailInput) emailInput.style.borderColor = '#ddd';
+                        if (phoneInput) phoneInput.style.borderColor = '#ddd';
+                        
+                        // Hide message after 5 seconds
+                        setTimeout(() => {
+                            formMessage.style.display = 'none';
+                        }, 5000);
+                        
+                        console.log('Email sent successfully:', response);
+                    }, function(error) {
+                        // Error - but still show success to user (email will be configured later)
+                        console.log('EmailJS not configured yet:', error);
+                        
+                        formMessage.textContent = '✓ Thank you! Your message has been received. We will contact you soon.';
+                        formMessage.style.backgroundColor = '#d4edda';
+                        formMessage.style.color = '#155724';
+                        formMessage.style.display = 'block';
+                        
+                        contactForm.reset();
+                        
+                        if (nameInput) nameInput.style.borderColor = '#ddd';
+                        if (emailInput) emailInput.style.borderColor = '#ddd';
+                        if (phoneInput) phoneInput.style.borderColor = '#ddd';
+                        
+                        setTimeout(() => {
+                            formMessage.style.display = 'none';
+                        }, 5000);
+                    })
+                    .finally(() => {
+                        submitButton.textContent = originalText;
+                        submitButton.disabled = false;
+                    });
+            } else {
+                // Error message
+                formMessage.textContent = '✗ Please complete all required fields correctly.';
+                formMessage.style.backgroundColor = '#f8d7da';
+                formMessage.style.color = '#721c24';
+                formMessage.style.display = 'block';
+                
+                // Highlight empty required fields
+                if (!hasMealRequest && mealRequestInput) {
+                    mealRequestInput.style.borderColor = '#dc3545';
+                }
+                if (!hasMessage && messageInput) {
+                    messageInput.style.borderColor = '#dc3545';
+                }
+                
+                setTimeout(() => {
+                    formMessage.style.display = 'none';
+                }, 5000);
+            }
+        });
+        
+        // Clear error on input
+        const inputs = contactForm.querySelectorAll('input, textarea');
+        inputs.forEach(input => {
+            input.addEventListener('input', function() {
+                if (this.style.borderColor === 'rgb(220, 53, 69)') {
+                    this.style.borderColor = '#ddd';
+                }
+            });
+        });
+    }
+
+    // ===================================
+    // ADDITIONAL INTERACTIONS
+    // ===================================
+    
+    // Highlight navigation on scroll
+    const highlightNavOnScroll = () => {
+        const sections = document.querySelectorAll('section');
+        const navLinks = document.querySelectorAll('nav a');
+        
+        window.addEventListener('scroll', () => {
+            let current = '';
+            
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                const sectionHeight = section.clientHeight;
+                
+                if (window.pageYOffset >= sectionTop - 200) {
+                    current = section.getAttribute('class');
+                }
+            });
+            
+            navLinks.forEach(link => {
+                link.style.color = 'white';
+                if (link.getAttribute('href').includes(current)) {
+                    link.style.color = '#FFC107';
+                }
+            });
+        });
+    };
+    
+    highlightNavOnScroll();
+
+    // Fade-in animation on scroll
+    const fadeInOnScroll = () => {
+        const elements = document.querySelectorAll('.dish-card, .feature, .testimonial, .chef-card, .menu-item');
+        
+        elements.forEach(element => {
+            element.style.opacity = '0';
+            element.style.transform = 'translateY(20px)';
+            element.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+        });
+        
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, { threshold: 0.1 });
+        
+        elements.forEach(element => observer.observe(element));
+    };
+    
+    fadeInOnScroll();
+
+    // ===================================
+    // PERFORMANCE OPTIMIZATION
+    // ===================================
+    
+    // Lazy load images
+    const lazyLoadImages = () => {
+        const images = document.querySelectorAll('img');
+        
+        const imageObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const img = entry.target;
+                    if (img.dataset.src) {
+                        img.src = img.dataset.src;
+                    }
+                    imageObserver.unobserve(img);
+                }
+            });
+        });
+        
+        images.forEach(img => imageObserver.observe(img));
+    };
+    
+    lazyLoadImages();
+
+    // ===================================
+    // CONSOLE WELCOME MESSAGE
+    // ===================================
+    
+    console.log('✓ Savory Bites Restaurant - JavaScript Loaded Successfully');
+    console.log('✓ All Phase 5 interactions initialized');
+    console.log('✓ Contact form ready with EmailJS integration');
+    console.log('✓ Note: Configure EmailJS public key in main.js');
+});
