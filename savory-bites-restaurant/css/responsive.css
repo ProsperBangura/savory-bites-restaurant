@@ -320,6 +320,11 @@
         margin-top: 25px;
         font-size: 0.9rem;
     }
+
+    .footer-credit {
+        font-size: 0.8rem;
+        margin-top: 10px;
+    }
 }
 
 /* Tablet Styles (481px - 1024px) */
